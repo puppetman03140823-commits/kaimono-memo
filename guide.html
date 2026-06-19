@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>あとで買うメモ かんたん手順書</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 12mm 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
+    color: #2e2519; line-height: 1.55; font-size: 11pt;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .head {
+    border-bottom: 3px solid #f6a623; padding-bottom: 8px; margin-bottom: 14px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .head h1 { font-size: 19pt; color: #c8780a; letter-spacing: .02em; }
+  .head .sub { font-size: 10pt; color: #8a7a64; }
+  .urlbox {
+    background: #fff7ec; border: 1px solid #f0dcbb; border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 16px; font-size: 10pt;
+  }
+  .urlbox b { color: #c8780a; }
+  .urlbox .url {
+    font-family: Consolas, monospace; font-size: 10.5pt; color: #2e2519;
+    word-break: break-all; display: inline-block; margin-top: 2px;
+  }
+  h2 {
+    font-size: 13pt; color: #fff; background: #f6a623; border-radius: 6px;
+    padding: 5px 12px; margin: 18px 0 10px;
+  }
+  h2 .n {
+    display: inline-block; background: #fff; color: #c8780a; font-weight: bold;
+    border-radius: 50%; width: 22px; height: 22px; text-align: center;
+    line-height: 22px; font-size: 11pt; margin-right: 8px;
+  }
+  .lead { font-size: 10pt; color: #6b5d49; margin: 0 2px 10px; }
+  ol.steps { list-style: none; counter-reset: s; margin: 0 0 4px; }
+  ol.steps > li {
+    counter-increment: s; position: relative; padding: 7px 6px 7px 38px;
+    border-bottom: 1px dotted #e7d9c2; min-height: 30px;
+  }
+  ol.steps > li:last-child { border-bottom: none; }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 4px; top: 7px;
+    background: #f6a623; color: #fff; font-weight: bold; font-size: 10pt;
+    width: 24px; height: 24px; border-radius: 50%; text-align: center; line-height: 24px;
+  }
+  ol.steps b { color: #c8780a; }
+  .tag {
+    display: inline-block; background: #ecf6ef; color: #2f8a5c; font-size: 8.5pt;
+    border-radius: 4px; padding: 1px 7px; margin-left: 6px; vertical-align: middle;
+  }
+  .note {
+    background: #fbf3e6; border-left: 4px solid #f6a623; border-radius: 4px;
+    padding: 7px 12px; font-size: 9.5pt; color: #6b5d49; margin: 8px 2px;
+  }
+  .tips { margin-top: 18px; border-top: 1.5px solid #e7d9c2; padding-top: 10px; }
+  .tips h3 { font-size: 11pt; color: #c8780a; margin-bottom: 6px; }
+  .tips ul { margin-left: 18px; font-size: 9.5pt; color: #4a3f30; }
+  .tips li { margin-bottom: 4px; }
+  .foot { margin-top: 16px; text-align: center; font-size: 8.5pt; color: #a99a80; }
+  .kbd {
+    font-family: Consolas, monospace; background: #f3ead9; border: 1px solid #e0cda8;
+    border-radius: 4px; padding: 0 6px; font-size: 9.5pt;
+  }
+</style>
+</head>
+<body>
+
+  <div class="head">
+    <h1>🛒 あとで買うメモ</h1>
+    <span class="sub">お店の登録 ＆ 自動表示 かんたん手順書</span>
+  </div>
+
+  <div class="urlbox">
+    <b>📱 アプリのURL（iPhoneのSafariで開く）</b><br>
+    <span class="url">https://puppetman03140823-commits.github.io/kaimono-memo/</span>
+    <div style="margin-top:6px; color:#8a7a64; font-size:9pt;">
+      ※ Safari下の「共有」→「ホーム画面に追加」をしておくと、アイコンから一発で開けます。
+    </div>
+  </div>
+
+  <h2><span class="n">1</span>お店と「買うもの」を登録する <span style="font-size:9.5pt;font-weight:normal;">― ふだんの使い方</span></h2>
+  <p class="lead">お店ごとに「買うものメモ」を貯めておけます。思いついたら、その場で足しておきましょう。</p>
+  <ol class="steps">
+    <li>アプリを開く（ホーム画面のアイコン、またはSafariでURL）</li>
+    <li>下の入力欄に<b>お店の名前</b>を入れて、右の「<b>＋</b>」を押す<span class="tag">例：業務スーパー</span></li>
+    <li>追加された<b>お店をタップ</b>して開く</li>
+    <li>下の入力欄に<b>買うもの</b>を入れて「＋」で追加<span class="tag">例：牛乳、卵</span></li>
+    <li>買えたら、左の<b>丸い印をタップ</b>してチェック（「買ったもの」へ移動します）</li>
+  </ol>
+  <div class="note">これだけでも「店ごとの買い物リスト」として十分使えます。次の【2】を設定すると、店に着いたとき自動でリストが開くようになります。</div>
+
+  <h2><span class="n">2</span>「お店に着いたら自動で開く」設定 <span style="font-size:9.5pt;font-weight:normal;">― お店ごとに1回だけ</span></h2>
+  <p class="lead">iPhone標準の「ショートカット」アプリを使います。お店ごとに一度設定すれば、あとは自動です。</p>
+
+  <p style="font-size:10pt; margin:4px 2px 6px;"><b style="color:#c8780a;">▶ 準備</b>　アプリでそのお店を開き、上の「<b>コピー</b>」ボタンを押す（お店専用のURLがコピーされます）。</p>
+
+  <ol class="steps">
+    <li>「<b>ショートカット</b>」アプリを開く（青いアイコン）</li>
+    <li>画面下の「<b>オートメーション</b>」をタップ</li>
+    <li>右上の「<b>＋</b>」→（出たら）「<b>個人用オートメーションを作成</b>」</li>
+    <li>きっかけ一覧を下にスクロールして「<b>到着</b>」を選ぶ</li>
+    <li>「<b>場所</b>」をタップ → お店を検索して選び、右上「<b>次へ</b>」</li>
+    <li>「<b>アクションを追加</b>」→ 検索に「<b>URL</b>」と入れ「<b>URLを開く</b>」を選ぶ</li>
+    <li>青い「URL」をタップ → <b>コピーしたURLを貼り付け</b> → 「<b>次へ</b>」</li>
+    <li>「<b>すぐに実行</b>」をオンにして「<b>完了</b>」</li>
+  </ol>
+  <div class="note">お店を増やすときは、【準備】＋手順3〜8 をそのお店でもう一度くり返すだけです。</div>
+
+  <div class="tips">
+    <h3>💡 こまったときは</h3>
+    <ul>
+      <li><b>404 が出る／開けない：</b> URLが違っています。<span class="kbd">github.io</span> が入っている上記URLが正解です（<span class="kbd">github.com/…/settings</span> は設定画面なので開けません）。</li>
+      <li><b>URLは手打ちしない：</b> 長いので、LINEで自分宛てに送ってタップ、またはコピー＆ペーストが確実です。</li>
+      <li><b>リストはいつでも編集OK：</b> アプリで足したり消したりしても、ショートカットの設定はそのまま使えます。</li>
+      <li><b>アプリの右上「?」</b> にも、この設定手順が入っています。</li>
+    </ul>
+  </div>
+
+  <div class="foot">あとで買うメモ ／ 作成日 2026-06-19</div>
+
+</body>
+</html>
