@@ -1,0 +1,13 @@
+{
+  "name": "あとで買うメモ",
+  "short_name": "あとで買う",
+  "description": "お店ごとに「買うもの」をメモ。店に着いたら自動でリストが開く。",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#fff7ec",
+  "theme_color": "#f6a623",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

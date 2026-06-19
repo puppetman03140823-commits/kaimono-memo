@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6a623">
+<title>あとで買うメモ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="あとで買う">
+<style>
+  :root{
+    --bg:#fff7ec; --card:#ffffff; --ink:#3a2e22; --sub:#9a8a76;
+    --accent:#f6a623; --accent-d:#e08e09; --line:#efe3d2;
+    --done:#bdb2a3; --danger:#e2553d; --ok:#3fae7a;
+    --shadow:0 2px 10px rgba(120,90,40,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+  header{
+    position:sticky;top:0;z-index:10;background:var(--bg);
+    padding:18px 18px 10px;display:flex;align-items:center;gap:10px;
+  }
+  header .back{
+    background:none;border:none;font-size:26px;line-height:1;color:var(--accent-d);
+    cursor:pointer;padding:2px 6px 2px 0;display:none;
+  }
+  header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.02em;flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header .help{background:none;border:1.5px solid var(--line);color:var(--sub);
+    border-radius:50%;width:30px;height:30px;font-weight:700;cursor:pointer;flex:none}
+  main{flex:1;padding:6px 18px 120px}
+  .hint{color:var(--sub);font-size:13px;margin:2px 2px 16px;line-height:1.6}
+
+  /* store cards */
+  .store{
+    background:var(--card);border-radius:16px;padding:16px 16px;margin-bottom:12px;
+    box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;cursor:pointer;
+    border:1px solid transparent;transition:transform .08s;
+  }
+  .store:active{transform:scale(.99)}
+  .store .emoji{font-size:26px;flex:none;width:30px;text-align:center}
+  .store .info{flex:1;min-width:0}
+  .store .name{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .store .meta{color:var(--sub);font-size:12.5px;margin-top:2px}
+  .badge{
+    flex:none;min-width:26px;height:26px;padding:0 8px;border-radius:13px;
+    background:var(--accent);color:#fff;font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .badge.zero{background:#eadfce;color:var(--sub)}
+
+  /* item rows */
+  .section-label{font-size:12px;color:var(--sub);font-weight:700;margin:18px 4px 8px;letter-spacing:.04em}
+  .item{
+    background:var(--card);border-radius:13px;padding:13px 14px;margin-bottom:9px;
+    box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;
+  }
+  .check{
+    flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:14px;transition:.12s;
+  }
+  .check.on{background:var(--ok);border-color:var(--ok)}
+  .item .txt{flex:1;font-size:15.5px;word-break:break-word}
+  .item.done .txt{color:var(--done);text-decoration:line-through}
+  .item .del{background:none;border:none;color:var(--line);font-size:20px;cursor:pointer;padding:2px 4px}
+  .item .del:active{color:var(--danger)}
+
+  .empty{text-align:center;color:var(--sub);padding:50px 20px;font-size:14px}
+  .empty .big{font-size:40px;margin-bottom:10px}
+
+  /* store detail header block */
+  .storehead{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:6px}
+  .storehead .row{display:flex;align-items:center;gap:10px}
+  .storehead .emoji{font-size:30px}
+  .storehead .name{font-weight:800;font-size:19px;flex:1}
+  .linkbox{margin-top:12px;border-top:1px dashed var(--line);padding-top:11px}
+  .linkbox .lbl{font-size:11.5px;color:var(--sub);font-weight:700;margin-bottom:6px}
+  .linkbox .urlrow{display:flex;gap:8px;align-items:center}
+  .linkbox input{
+    flex:1;font-size:12px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;
+    background:#fbf3e6;color:var(--sub);min-width:0;
+  }
+  .smallbtn{
+    flex:none;border:none;background:var(--accent);color:#fff;font-weight:700;font-size:13px;
+    border-radius:9px;padding:9px 12px;cursor:pointer;
+  }
+  .smallbtn.ghost{background:#f3ead9;color:var(--accent-d)}
+  .storehead .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+  /* add bar */
+  .addbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,var(--bg) 70%,rgba(246,247,236,0));
+    max-width:560px;margin:0 auto;
+  }
+  .addbar .inner{display:flex;gap:9px}
+  .addbar input{
+    flex:1;border:1.5px solid var(--line);border-radius:14px;padding:14px 15px;font-size:16px;
+    background:var(--card);box-shadow:var(--shadow);min-width:0;color:var(--ink);
+  }
+  .addbar input:focus{outline:none;border-color:var(--accent)}
+  .addbtn{
+    flex:none;border:none;background:var(--accent);color:#fff;font-weight:800;font-size:24px;
+    border-radius:14px;width:54px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .addbtn:active{background:var(--accent-d)}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(40,30,15,.45);display:none;
+    align-items:flex-end;justify-content:center}
+  .modal.open{display:flex}
+  .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;
+    padding:22px 20px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -4px 30px rgba(0,0,0,.2)}
+  .sheet h2{margin:0 0 6px;font-size:18px}
+  .sheet p{color:var(--sub);font-size:13.5px;margin:0 0 16px}
+  .sheet ol{margin:0 0 8px;padding-left:20px;font-size:14px;line-height:1.9}
+  .sheet ol code{background:#f3ead9;padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .sheet .close{width:100%;border:none;background:var(--accent);color:#fff;font-weight:800;
+    font-size:16px;padding:14px;border-radius:14px;margin-top:12px;cursor:pointer}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);
+    color:#fff;padding:10px 18px;border-radius:20px;font-size:13.5px;z-index:60;opacity:0;
+    transition:.25s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="back" id="backBtn" aria-label="戻る">‹</button>
+    <h1 id="title">あとで買うメモ</h1>
+    <button class="help" id="helpBtn" aria-label="使い方">?</button>
+  </header>
+  <main id="main"></main>
+</div>
+
+<div class="addbar" id="addbar">
+  <div class="inner">
+    <input id="addInput" type="text" enterkeyhint="done" autocomplete="off">
+    <button class="addbtn" id="addBtn">＋</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2>📍 店に着いたら自動で開く設定</h2>
+    <p>iPhone標準の「ショートカット」アプリで、お店ごとに一度だけ設定すればOK。</p>
+    <ol>
+      <li>各お店のページを開き、<b>「ショートカット用URLをコピー」</b>を押す</li>
+      <li>「ショートカット」アプリ →「オートメーション」→ ＋</li>
+      <li>「到着」を選び、そのお店の場所と範囲を指定</li>
+      <li>動作で「<code>URLを開く</code>」を追加し、コピーしたURLを貼り付け</li>
+      <li>「すぐに実行」をオンにすると、着いた瞬間に自動で開く</li>
+    </ol>
+    <p style="margin-top:14px">お店ごとに2〜4を繰り返すだけ。リストの中身はこのアプリでいつでも編集できるよ。</p>
+    <button class="close" id="modalClose">わかった</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='kaimono_stores_v1';
+const EMOJIS=['🛒','🏪','🥦','🍞','🐟','🧴','💊','🏬','🌸','🍶','📦','🥩'];
+let stores=load();
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(stores))}
+function uid(){return (crypto.randomUUID?crypto.randomUUID():'id'+Date.now()+Math.random().toString(16).slice(2))}
+function findStore(id){return stores.find(s=>s.id===id)}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+const main=document.getElementById('main');
+const title=document.getElementById('title');
+const backBtn=document.getElementById('backBtn');
+const addbar=document.getElementById('addbar');
+const addInput=document.getElementById('addInput');
+const addBtn=document.getElementById('addBtn');
+const toastEl=document.getElementById('toast');
+
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');
+  clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),1600)}
+
+function currentStoreId(){
+  const m=location.hash.match(/store=([^&]+)/);
+  return m?decodeURIComponent(m[1]):null;
+}
+
+function render(){
+  const id=currentStoreId();
+  const store=id?findStore(id):null;
+  if(store){renderStore(store)} else {renderHome()}
+}
+
+function renderHome(){
+  title.textContent='あとで買うメモ';
+  backBtn.style.display='none';
+  addInput.placeholder='お店の名前を追加（例：業務スーパー）';
+  addBtn.onclick=addStore;
+  addInput.onkeydown=e=>{if(e.key==='Enter')addStore()};
+  addbar.style.display='block';
+
+  if(stores.length===0){
+    main.innerHTML=`<div class="empty"><div class="big">🛒</div>
+      よく行くお店を追加しよう。<br>お店ごとに「買うものメモ」を貯めておけるよ。</div>`;
+    return;
+  }
+  main.innerHTML=`<div class="hint">タップでお店の買い物リストを開きます。各お店のページからショートカット用URLを取得できます。</div>`+
+    stores.map(s=>{
+      const left=s.items.filter(i=>!i.done).length;
+      return `<div class="store" onclick="openStore('${s.id}')">
+        <div class="emoji">${s.emoji||'🛒'}</div>
+        <div class="info"><div class="name">${esc(s.name)}</div>
+          <div class="meta">${left>0?'買うもの '+left+'件':'リストは空っぽ'}</div></div>
+        <div class="badge ${left===0?'zero':''}">${left}</div>
+      </div>`;
+    }).join('');
+}
+
+function renderStore(s){
+  title.textContent=s.name;
+  backBtn.style.display='block';
+  addInput.placeholder='買うものを追加（例：牛乳）';
+  addBtn.onclick=()=>addItem(s.id);
+  addInput.onkeydown=e=>{if(e.key==='Enter')addItem(s.id)};
+  addbar.style.display='block';
+
+  const url=location.origin+location.pathname+'#store='+s.id;
+  const todo=s.items.filter(i=>!i.done);
+  const done=s.items.filter(i=>i.done);
+
+  let html=`<div class="storehead">
+    <div class="row">
+      <div class="emoji">${s.emoji||'🛒'}</div>
+      <div class="name">${esc(s.name)}</div>
+    </div>
+    <div class="linkbox">
+      <div class="lbl">📍 ショートカットの「URLを開く」に貼り付け</div>
+      <div class="urlrow">
+        <input id="urlField" readonly value="${esc(url)}">
+        <button class="smallbtn" onclick="copyUrl()">コピー</button>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="smallbtn ghost" onclick="renameStore('${s.id}')">名前を変更</button>
+      <button class="smallbtn ghost" onclick="changeEmoji('${s.id}')">アイコン</button>
+      <button class="smallbtn ghost" onclick="deleteStore('${s.id}')">お店を削除</button>
+    </div>
+  </div>`;
+
+  if(todo.length===0 && done.length===0){
+    html+=`<div class="empty"><div class="big">📝</div>下の入力欄から「買うもの」を追加してね。</div>`;
+  }else{
+    if(todo.length){
+      html+=`<div class="section-label">買うもの（${todo.length}）</div>`+
+        todo.map(i=>itemHtml(s.id,i)).join('');
+    }
+    if(done.length){
+      html+=`<div class="section-label">買ったもの（${done.length}）</div>`+
+        done.map(i=>itemHtml(s.id,i)).join('');
+    }
+  }
+  main.innerHTML=html;
+}
+
+function itemHtml(sid,i){
+  return `<div class="item ${i.done?'done':''}">
+    <div class="check ${i.done?'on':''}" onclick="toggleItem('${sid}','${i.id}')">${i.done?'✓':''}</div>
+    <div class="txt">${esc(i.text)}</div>
+    <button class="del" onclick="delItem('${sid}','${i.id}')">×</button>
+  </div>`;
+}
+
+/* actions */
+function addStore(){
+  const v=addInput.value.trim();if(!v)return;
+  stores.unshift({id:uid(),name:v,emoji:EMOJIS[Math.floor(Math.random()*EMOJIS.length)],items:[]});
+  save();addInput.value='';render();
+}
+function openStore(id){location.hash='store='+id}
+function addItem(sid){
+  const v=addInput.value.trim();if(!v)return;
+  const s=findStore(sid);if(!s)return;
+  s.items.unshift({id:uid(),text:v,done:false,createdAt:Date.now()});
+  save();addInput.value='';renderStore(s);addInput.focus();
+}
+function toggleItem(sid,iid){
+  const s=findStore(sid);const it=s.items.find(x=>x.id===iid);
+  it.done=!it.done;save();renderStore(s);
+}
+function delItem(sid,iid){
+  const s=findStore(sid);s.items=s.items.filter(x=>x.id!==iid);save();renderStore(s);
+}
+function renameStore(sid){
+  const s=findStore(sid);const v=prompt('お店の名前',s.name);
+  if(v&&v.trim()){s.name=v.trim();save();renderStore(s)}
+}
+function changeEmoji(sid){
+  const s=findStore(sid);const i=EMOJIS.indexOf(s.emoji);
+  s.emoji=EMOJIS[(i+1)%EMOJIS.length];save();renderStore(s);
+}
+function deleteStore(sid){
+  const s=findStore(sid);
+  if(confirm('「'+s.name+'」を削除しますか？')){
+    stores=stores.filter(x=>x.id!==sid);save();location.hash='';
+  }
+}
+function copyUrl(){
+  const f=document.getElementById('urlField');
+  navigator.clipboard?.writeText(f.value).then(()=>toast('URLをコピーしました')).catch(()=>{
+    f.select();document.execCommand('copy');toast('URLをコピーしました');
+  });
+}
+
+/* nav */
+backBtn.onclick=()=>{location.hash=''};
+window.addEventListener('hashchange',render);
+document.getElementById('helpBtn').onclick=()=>document.getElementById('modal').classList.add('open');
+document.getElementById('modalClose').onclick=()=>document.getElementById('modal').classList.remove('open');
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('open')};
+
+render();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
