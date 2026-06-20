@@ -59,6 +59,27 @@
     display:flex;align-items:center;justify-content:center;
   }
   .badge.zero{background:#eadfce;color:var(--sub)}
+  .store .pin{flex:none;color:var(--accent-d);font-size:13px;margin-left:2px}
+
+  /* locate */
+  .locbtn{
+    width:100%;border:none;background:var(--accent);color:#fff;font-weight:800;font-size:15.5px;
+    border-radius:14px;padding:14px;cursor:pointer;box-shadow:var(--shadow);margin:2px 0 14px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .locbtn:active{background:var(--accent-d)}
+  .locbtn[disabled]{opacity:.6}
+  .locpill{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:#f3ead9;color:var(--accent-d);font-weight:700;font-size:14px;
+    border-radius:14px;padding:13px;margin:2px 0 14px;
+  }
+  .spin{width:15px;height:15px;border:2.5px solid #e0cfa8;border-top-color:var(--accent-d);
+    border-radius:50%;display:inline-block;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .locrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .locstate{font-size:12.5px;color:var(--sub);font-weight:700}
+  .locstate.on{color:var(--ok)}
 
   /* item rows */
   .section-label{font-size:12px;color:var(--sub);font-weight:700;margin:18px 4px 8px;letter-spacing:.04em}
@@ -159,15 +180,16 @@
 <div class="modal" id="modal">
   <div class="sheet">
     <h2>📍 店に着いたら自動で開く設定</h2>
-    <p>iPhone標準の「ショートカット」アプリで、お店ごとに一度だけ設定すればOK。</p>
+    <p>このアプリは現在地から「今いる店」を自動で見つけます。ホーム画面アプリのままでOK。</p>
     <ol>
-      <li>各お店のページを開き、<b>「ショートカット用URLをコピー」</b>を押す</li>
+      <li>お店を登録し、そのお店にいる時に<b>「ここの場所を記録」</b>を押す（店ごとに1回）</li>
+      <li>このページを<b>ホーム画面に追加</b>（共有 → ホーム画面に追加）</li>
       <li>「ショートカット」アプリ →「オートメーション」→ ＋</li>
-      <li>「到着」を選び、そのお店の場所と範囲を指定</li>
-      <li>動作で「<code>URLを開く</code>」を追加し、コピーしたURLを貼り付け</li>
-      <li>「すぐに実行」をオンにすると、着いた瞬間に自動で開く</li>
+      <li>「到着」を選び、そのお店の場所を指定</li>
+      <li>動作で「<code>Appを開く</code>」→「あとで買うメモ」を選ぶ</li>
+      <li>「すぐに実行」をオンにする</li>
     </ol>
-    <p style="margin-top:14px">お店ごとに2〜4を繰り返すだけ。リストの中身はこのアプリでいつでも編集できるよ。</p>
+    <p style="margin-top:14px">着いたらアプリが開き、現在地から一番近い登録店のリストが自動で表示されます。複数店ぶん作る時は3〜6を繰り返してね。</p>
     <a class="guidelink" href="guide.html" target="_blank" rel="noopener">📄 くわしい手順書（印刷用）を開く</a>
     <button class="close" id="modalClose">わかった</button>
   </div>
@@ -178,7 +200,9 @@
 <script>
 const KEY='kaimono_stores_v1';
 const EMOJIS=['🛒','🏪','🥦','🍞','🐟','🧴','💊','🏬','🌸','🍶','📦','🥩'];
+const NEAR_M=500; // この距離（m）以内の店を「今いる店」とみなす
 let stores=load();
+let autoLocateDone=false;
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
 function save(){localStorage.setItem(KEY,JSON.stringify(stores))}
@@ -221,16 +245,26 @@ function renderHome(){
       よく行くお店を追加しよう。<br>お店ごとに「買うものメモ」を貯めておけるよ。</div>`;
     return;
   }
-  main.innerHTML=`<div class="hint">タップでお店の買い物リストを開きます。各お店のページからショートカット用URLを取得できます。</div>`+
+  const hasLoc=stores.some(s=>s.lat!=null);
+  const locBtn=hasLoc?`<button class="locbtn" id="locBtn" onclick="manualLocate()">📍 今いる店を開く</button>`:'';
+  main.innerHTML=locBtn+
+    `<div class="hint">タップでお店の買い物リストを開きます。お店のページで「ここの場所を記録」しておくと、到着時に自動でそのお店が開きます。</div>`+
     stores.map(s=>{
       const left=s.items.filter(i=>!i.done).length;
       return `<div class="store" onclick="openStore('${s.id}')">
         <div class="emoji">${s.emoji||'🛒'}</div>
         <div class="info"><div class="name">${esc(s.name)}</div>
           <div class="meta">${left>0?'買うもの '+left+'件':'リストは空っぽ'}</div></div>
+        ${s.lat!=null?'<div class="pin">📍</div>':''}
         <div class="badge ${left===0?'zero':''}">${left}</div>
       </div>`;
     }).join('');
+
+  // 起動直後に一度だけ、現在地から近くの店を自動で開く
+  if(!autoLocateDone && hasLoc && navigator.geolocation){
+    autoLocateDone=true;
+    autoLocate();
+  }
 }
 
 function renderStore(s){
@@ -251,7 +285,13 @@ function renderStore(s){
       <div class="name">${esc(s.name)}</div>
     </div>
     <div class="linkbox">
-      <div class="lbl">📍 ショートカットの「URLを開く」に貼り付け</div>
+      <div class="lbl">📍 このお店の場所</div>
+      <div class="locrow">
+        <button class="smallbtn" onclick="recordLocation('${s.id}')">${s.lat!=null?'場所を更新':'ここの場所を記録'}</button>
+        ${s.lat!=null?`<a class="smallbtn ghost" href="${mapsLink(s)}" target="_blank" rel="noopener">地図で見る</a>`:''}
+        <span class="locstate ${s.lat!=null?'on':''}">${s.lat!=null?'✓ 登録済み':'未登録'}</span>
+      </div>
+      <div class="lbl" style="margin-top:11px">Safariで使う場合のショートカット用URL</div>
       <div class="urlrow">
         <input id="urlField" readonly value="${esc(url)}">
         <button class="smallbtn" onclick="copyUrl()">コピー</button>
@@ -326,6 +366,74 @@ function copyUrl(){
   navigator.clipboard?.writeText(f.value).then(()=>toast('URLをコピーしました')).catch(()=>{
     f.select();document.execCommand('copy');toast('URLをコピーしました');
   });
+}
+
+/* === 位置情報まわり === */
+function getPos(){
+  return new Promise((res,rej)=>{
+    navigator.geolocation.getCurrentPosition(
+      p=>res(p.coords),rej,
+      {enableHighAccuracy:true,timeout:12000,maximumAge:60000}
+    );
+  });
+}
+function distM(a,b,c,d){ // 2点間の距離（メートル）/ haversine
+  const R=6371000,r=Math.PI/180;
+  const dla=(c-a)*r,dlo=(d-b)*r;
+  const h=Math.sin(dla/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dlo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function nearestStore(lat,lng){
+  let best=null,bd=Infinity;
+  stores.forEach(s=>{
+    if(s.lat==null)return;
+    const d=distM(lat,lng,s.lat,s.lng);
+    if(d<bd){bd=d;best=s}
+  });
+  return best?{store:best,dist:bd}:null;
+}
+function mapsLink(s){return 'https://maps.apple.com/?ll='+s.lat+','+s.lng+'&q='+encodeURIComponent(s.name)}
+
+function recordLocation(sid){
+  if(!navigator.geolocation){toast('位置情報が使えません');return}
+  toast('現在地を取得中…');
+  getPos().then(c=>{
+    const s=findStore(sid);if(!s)return;
+    s.lat=c.latitude;s.lng=c.longitude;save();renderStore(s);
+    toast('このお店の場所を記録しました');
+  }).catch(()=>toast('位置情報を取得できませんでした'));
+}
+
+// 起動時：現在地から近くの店を自動で開く（見つからなければ何もしない）
+function autoLocate(){
+  const m=document.getElementById('main');
+  const pill=document.createElement('div');
+  pill.className='locpill';pill.innerHTML='<span class="spin"></span> 近くのお店を探しています…';
+  m.insertBefore(pill,m.firstChild);
+  getPos().then(c=>{
+    const n=nearestStore(c.latitude,c.longitude);
+    if(n && n.dist<=NEAR_M && !currentStoreId()){
+      openStore(n.store.id);
+    }else{
+      pill.remove();
+    }
+  }).catch(()=>{pill.remove()});
+}
+
+// ボタン：今いる店を開く
+function manualLocate(){
+  if(!navigator.geolocation){toast('位置情報が使えません');return}
+  const b=document.getElementById('locBtn');
+  if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> 現在地を確認中…'}
+  getPos().then(c=>{
+    const n=nearestStore(c.latitude,c.longitude);
+    if(n && n.dist<=NEAR_M){
+      openStore(n.store.id);
+    }else{
+      toast(n?('近くに登録店なし（最寄り '+Math.round(n.dist)+'m）'):'場所を登録した店がありません');
+      renderHome();
+    }
+  }).catch(()=>{toast('位置情報を取得できませんでした');renderHome()});
 }
 
 /* nav */

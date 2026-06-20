@@ -1,4 +1,4 @@
-const CACHE='kaimono-v2';
+const CACHE='kaimono-v3';
 const ASSETS=['./','index.html','guide.html','manifest.webmanifest','icon.svg'];
 
 self.addEventListener('install',e=>{
